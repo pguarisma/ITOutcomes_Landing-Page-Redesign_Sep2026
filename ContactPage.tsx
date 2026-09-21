@@ -110,7 +110,7 @@ export const ContactPage = ({ onBack }: ContactPageProps) => {
 
               {/* Invitation Message */}
               <p className="text-sm md:text-base text-slate-500 mt-6 leading-relaxed">
-                If you have any questions, suggestions, or would like to learn about corporate training options before the website goes live, please do not hesitate to reach out. I would love to hear from you and discuss how we can help your team drive concrete outcomes.
+                If you have any questions, suggestions or would like to learn about corporate training options before the master class goes live, please do not hesitate to reach out. I would love to hear from you and discuss how we can help your team drive concrete outcomes.
               </p>
             </div>
           </div>

@@ -37,6 +37,7 @@ import {
   BarChart,
   Bar
 } from 'recharts';
+import { PORTAL_ENDPOINTS } from './config/endpoints';
 
 // --- Official IT Outcomes Company Logo ---
 export const BrandLogo = ({ 
@@ -685,11 +686,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               },
               {
                 code: "ERR_04",
-                label: "The Customization Trap",
-                title: "Unique Snowflake Syndrome",
+                label: "THE SLA TRAP",
+                title: "Forgetting Customer/User Experience",
                 icon: Target,
-                desc: "Teams falsely believe their organization is too unique for standards, spawning unmaintainable customized metrics instead of applying battle-tested principles.",
-                cure: "Framework-agnostic mathematical baselines & standard maps"
+                desc: "An SLA is a contract; an XLA is a commitment. Measuring binary SLA attainment fail because they do not take into account the true user experience. The ticket journey includes many points of friction: reassignments, false AI deflection rates, and ticket reopenings that increae the effort the customer has to put in resolving their issue and decreasing overall satisfaction.",
+                cure: "Adopt XLAs and metrics that incorporate a quantifiable measure of customer satisfaction and desired outcome goals."
               }
             ].map((item, idx) => (
               <div 
@@ -1022,7 +1023,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <div className="p-8 pt-0">
                 <a 
                   id="checkout-banking-kpi-btn"
-                  href="https://portal.itoutcomes.ca/checkout/?add-to-cart=62"
+                  href={PORTAL_ENDPOINTS.buyDeliverable(62)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3 px-4 bg-[#ff4d4d] hover:bg-[#ff3333] text-white font-bold text-sm rounded-lg transition-colors flex items-center justify-center gap-2 shadow-sm"
@@ -1052,10 +1053,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
               <div className="p-8 pt-0">
                 <button 
-                  disabled
-                  className="w-full py-3 px-4 bg-slate-100 text-slate-400 font-bold text-sm rounded-lg cursor-not-allowed flex items-center justify-center gap-2"
+                  id="landing-healthcare-kpi-download-btn"
+                  onClick={() => { window.location.href = PORTAL_ENDPOINTS.freeRegistration; }}
+                  className="w-full py-3 px-4 bg-[#ff4d4d]/10 hover:bg-[#ff4d4d]/20 text-[#ff4d4d] font-bold text-sm rounded-lg transition-colors flex items-center justify-center gap-2"
                 >
-                  In Final Review
+                  Free Template Access <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -1080,10 +1082,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
               <div className="p-8 pt-0">
                 <button 
-                  disabled
-                  className="w-full py-3 px-4 bg-slate-100 text-slate-400 font-bold text-sm rounded-lg cursor-not-allowed flex items-center justify-center gap-2"
+                  id="landing-manufacturing-kpi-download-btn"
+                  onClick={() => { window.location.href = PORTAL_ENDPOINTS.freeRegistration; }}
+                  className="w-full py-3 px-4 bg-[#ff4d4d]/10 hover:bg-[#ff4d4d]/20 text-[#ff4d4d] font-bold text-sm rounded-lg transition-colors flex items-center justify-center gap-2"
                 >
-                  In Final Review
+                  Free Template Access <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -1292,13 +1295,22 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 </ul>
               </div>
 
-              <button
-                id="tier-full-curriculum-btn"
-                onClick={() => onNavigate && onNavigate('curriculum')}
-                className="w-full py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 border border-white/10"
-              >
-                View Complete 8-Module Syllabus <ArrowRight className="w-4 h-4 text-[#ff4d4d]" />
-              </button>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  id="tier-full-enroll-btn"
+                  onClick={() => { window.location.href = PORTAL_ENDPOINTS.buyCourse(61); }}
+                  className="flex-1 py-4 bg-[#ff4d4d] hover:bg-[#ff3333] text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#ff4d4d]/20"
+                >
+                  Enroll Now <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  id="tier-full-curriculum-btn"
+                  onClick={() => onNavigate && onNavigate('curriculum')}
+                  className="py-4 px-5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 border border-white/10"
+                >
+                  Syllabus
+                </button>
+              </div>
             </div>
 
           </div>
@@ -1398,7 +1410,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 </a>
               </li>
               <li>
-                <a href="https://portal.itoutcomes.ca" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors flex items-center gap-1">
+                <a href={PORTAL_ENDPOINTS.login} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors flex items-center gap-1">
                   Student Portal <ArrowUpRight className="w-3 h-3 text-[#ff4d4d]" />
                 </a>
               </li>

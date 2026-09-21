@@ -113,9 +113,9 @@ export function DesignVariant3() {
               METRICS STACK
             </h1>
             <p className="text-xl text-slate-400 mb-8 max-w-xl font-mono leading-relaxed border-l-2 border-cyan-900 pl-6">
-              >> Compiling raw data into executive intelligence.<br/>
-              >> Eliminating noise.<br/>
-              >> Optimizing decision latency.
+              &gt;&gt; Compiling raw data into executive intelligence.<br/>
+              &gt;&gt; Eliminating noise.<br/>
+              &gt;&gt; Optimizing decision latency.
             </p>
             <div className="flex flex-wrap gap-4">
               <button className="bg-cyan-600 hover:bg-cyan-500 text-black font-mono font-bold px-8 py-3 clip-path-polygon hover:shadow-[0_0_20px_rgba(8,145,178,0.5)] transition-all">
@@ -155,8 +155,8 @@ export function DesignVariant3() {
                 </div>
 
                 <div className="font-mono text-xs text-cyan-700 mt-2">
-                  > ANALYSIS COMPLETE<br/>
-                  > 0 ERRORS FOUND
+                  &gt; ANALYSIS COMPLETE<br/>
+                  &gt; 0 ERRORS FOUND
                 </div>
               </div>
             </HudCard>
@@ -208,7 +208,7 @@ export function DesignVariant3() {
                <ul className="space-y-3 mb-8">
                  {tier.features.map((f, j) => (
                    <li key={j} className="flex gap-2 text-xs font-mono text-slate-400">
-                     <span className="text-cyan-600">></span> {f}
+                     <span className="text-cyan-600">&gt;</span> {f}
                    </li>
                  ))}
                </ul>

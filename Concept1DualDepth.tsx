@@ -36,7 +36,8 @@ import {
   Download,
   Send,
   Lock,
-  ChevronDown
+  ChevronDown,
+  Mail
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -50,6 +51,7 @@ import {
   BarChart,
   Bar
 } from 'recharts';
+import { PORTAL_ENDPOINTS } from './config/endpoints';
 import { BrandLogo } from './LandingPage';
 
 export interface ConceptProps {
@@ -70,10 +72,6 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
   const [kitRole, setKitRole] = useState('manager');
   const [kitSubmitted, setKitSubmitted] = useState(false);
 
-  // Waitlist Form State
-  const [waitlistEmail, setWaitlistEmail] = useState('');
-  const [waitlistRole, setWaitlistRole] = useState<'practitioner' | 'manager' | 'executive'>('manager');
-  const [waitlistSuccess, setWaitlistSuccess] = useState(false);
 
   // Active Role Benefit Tab in Section 5
   const [activeRoleTab, setActiveRoleTab] = useState<'practitioner' | 'manager' | 'executive'>('manager');
@@ -88,9 +86,64 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
     { time: '18:00', rawVol: 40, meanMttr: 3.7, p95Lag: 15 },
   ];
 
+  // Newsletter Modal State
+  const [showNewsletterModal, setShowNewsletterModal] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterRole, setNewsletterRole] = useState('practitioner');
+  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+
+  // Inline Callout Newsletter State
+  const [inlineEmail, setInlineEmail] = useState('');
+  const [inlineSubmitted, setInlineSubmitted] = useState(false);
+
+  const handleInlineSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inlineEmail) return;
+    setInlineSubmitted(true);
+  };
+
+  // Interactive MTTR / Incident Distribution Demo in Section 3
+  const [rawIncidentCount, setRawIncidentCount] = useState(1240);
+  const [distributionMode, setDistributionMode] = useState<'skewed' | 'normal'>('skewed');
+
+  // Interactive ROI Capacity Calculator in Section 4
+  const [teamSize, setTeamSize] = useState(12);
+  const [hoursPerWeek, setHoursPerWeek] = useState(6);
+  const [hourlyRate, setHourlyRate] = useState(75);
+
+  const annualLoss = teamSize * hoursPerWeek * hourlyRate * 48;
+  const recoveredHours = Math.round(teamSize * hoursPerWeek * 48 * 0.75);
+  const recoveredValue = Math.round(annualLoss * 0.75);
+
+  // Navigation tabs for Persona toggle
+  const tabs = [
+    { id: 'director', label: "Executive Director Depth", icon: Compass, sub: "Strategic ROI & Board Leverage" },
+    { id: 'ops', label: "Operations Practitioner Depth", icon: Sliders, sub: "Burndown Formulas & Queue Physics" }
+  ];
+
   // Smooth scroll
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Scroll to mid-page newsletter callout with focus fallback
+  const handleNewsletterNavClick = () => {
+    const el = document.getElementById('kpi-theater-callout');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const input = document.getElementById('callout-email-input');
+      if (input) {
+        setTimeout(() => {
+          try {
+            input.focus({ preventScroll: true });
+          } catch {
+            input.focus();
+          }
+        }, 600);
+      }
+    } else {
+      setShowNewsletterModal(true);
+    }
   };
 
   // Esc key listener
@@ -99,6 +152,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
       if (e.key === 'Escape') {
         setShowVideoModal(false);
         setShowKitModal(false);
+        setShowNewsletterModal(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -111,11 +165,12 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
     setKitSubmitted(true);
   };
 
-  const handleWaitlistSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!waitlistEmail) return;
-    setWaitlistSuccess(true);
+    if (!newsletterEmail) return;
+    setNewsletterSubmitted(true);
   };
+
 
   return (
     <div className="min-h-screen bg-[#0f172a] text-slate-100 font-sans selection:bg-[#ff4d4d] selection:text-white antialiased">
@@ -141,39 +196,21 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
             </div>
           </div>
 
-          {/* Right: Global View-Depth Toggle + CTA */}
-          <div className="flex items-center gap-3.5">
-            {/* View Depth Toggle Button (HUMAN Security style) */}
-            <div className="bg-[#1e293b] p-1 rounded-lg border border-slate-700 flex items-center text-xs font-mono">
-              <button
-                onClick={() => setViewDepth('executive')}
-                className={`px-3 py-1.5 rounded-md transition-all font-semibold ${
-                  viewDepth === 'executive'
-                    ? 'bg-[#ff4d4d] text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-                title="90-second high-level strategic overview"
-              >
-                Executive
-              </button>
-              <button
-                onClick={() => setViewDepth('practitioner')}
-                className={`px-3 py-1.5 rounded-md transition-all font-semibold ${
-                  viewDepth === 'practitioner'
-                    ? 'bg-slate-700 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-                title="Deep operational practitioner drill-down"
-              >
-                Practitioner
-              </button>
-            </div>
-
+          {/* Right: CTA */}
+          <div className="flex items-center gap-4 sm:gap-6">
             <button
-              onClick={() => scrollTo('scarcity-waitlist')}
-              className="bg-[#ff4d4d] hover:bg-[#ff3333] text-white px-5 py-2.5 rounded-lg text-xs font-bold font-mono uppercase tracking-wider transition-colors shadow-lg shadow-[#ff4d4d]/20 hidden sm:inline-flex items-center gap-2"
+              id="top-nav-newsletter-link"
+              onClick={handleNewsletterNavClick}
+              className="text-slate-400 hover:text-white transition-colors text-xs font-mono font-bold uppercase tracking-wider"
             >
-              Waitlist <ArrowRight className="w-4 h-4" />
+              Newsletter
+            </button>
+            <button
+              id="top-nav-courses-btn"
+              onClick={() => scrollTo('offer-suite')}
+              className="bg-[#ff4d4d] hover:bg-[#ff3333] text-white px-5 py-2.5 rounded-lg text-xs font-bold font-mono uppercase tracking-wider transition-colors shadow-lg shadow-[#ff4d4d]/20 inline-flex items-center gap-2"
+            >
+              Courses <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -206,7 +243,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
               <p className="text-slate-300 text-base sm:text-lg font-light leading-relaxed">
                 {viewDepth === 'executive' ? (
                   <>
-                    Stop performing <strong className="font-semibold text-white">KPI theater</strong>. Turn raw ServiceNow and Jira tickets into defensible, executive-ready insights that justify capital investments, eliminate hidden operational friction, and protect customer experience.
+                    Stop performing <strong className="font-semibold text-white">KPI theater</strong>. Turn telemetry and raw ticket data into defensible, executive-ready insights that will help you justify capital investments, eliminate hidden operational friction, and protect customer experience.
                   </>
                 ) : (
                   <>
@@ -218,14 +255,12 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
                 <button
-                  onClick={() => {
-                    setSelectedKit('Complete XLA Survey & Weighting Matrix (XLSX)');
-                    setShowKitModal(true);
-                  }}
-                  className="px-5 py-3.5 bg-[#ff4d4d] hover:bg-[#ff3333] text-white rounded-lg font-bold text-xs font-mono uppercase tracking-wider shadow-xl shadow-[#ff4d4d]/25 transition-all flex items-center justify-center gap-2 group"
+                  id="newsletter-signup-btn"
+                  onClick={() => setShowNewsletterModal(true)}
+                  className="px-5 py-3.5 bg-[#ff4d4d] hover:bg-[#ff3333] text-white rounded-lg font-bold text-xs font-mono uppercase tracking-wider shadow-xl shadow-[#ff4d4d]/25 transition-all flex items-center justify-center gap-2 group text-center"
                 >
-                  <Download className="w-4 h-4" />
-                  Claim Free Material Kit <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <Mail className="w-4 h-4" />
+                  Sign Up for the Weekly 'Outcomes over Output' Newsletter <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
 
                 <button
@@ -639,10 +674,10 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                 fix: "Build role-based dashboards that translate MTTR directly into lost business hours and dollar impacts."
               },
               {
-                label: "THE CUSTOMIZATION TRAP",
-                title: "Unique Snowflake Syndrome",
-                pain: "Teams falsely believe their organization is too unique for standards, spawning a sprawling mess of custom ServiceNow fields, unmaintained reports, and conflicting definitions of what 'resolved' means.",
-                fix: "Apply framework-agnostic mathematical baselines that adapt to any enterprise tool stack."
+                label: "THE SLA TRAP",
+                title: "Forgetting Customer/User Experience",
+                pain: "An SLA is a contract; an XLA is a commitment. Measuring binary SLA attainment fail because they do not take into account the true user experience. The ticket journey includes many points of friction: reassignments, false AI deflection rates, and ticket reopenings that increae the effort the customer has to put in resolving their issue and decreasing overall satisfaction.",
+                fix: "Adopt XLAs and metrics that incorporate a quantifiable measure of customer satisfaction and desired outcome goals."
               }
             ].map((card, i) => (
               <div 
@@ -673,6 +708,52 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
             ))}
           </div>
 
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* CALLOUT: STOP KPI THEATER */}
+      {/* ========================================================================= */}
+      <section id="kpi-theater-callout" className="scroll-mt-28 py-10 bg-slate-50 border-b border-slate-200">
+        <div className="max-w-4xl mx-auto px-6">
+          <div 
+            style={{ backgroundColor: '#F8F9FA', borderLeft: '4px solid #E2231A' }}
+            className="rounded-r-xl border-y border-r border-slate-200 p-6 sm:p-8 shadow-sm"
+          >
+            <h3 className="text-[18px] font-bold text-slate-900 leading-snug mb-1.5">
+              Stop KPI theater in your Monday meetings.
+            </h3>
+            <p className="text-[14px] text-slate-600 leading-relaxed font-normal mb-5">
+              Get Digital Infomation Products like calculation guides, dashboard templates, survey templates, AI skills and others every week.
+            </p>
+
+            {inlineSubmitted ? (
+              <div className="flex items-center gap-2 text-emerald-600 font-mono text-xs font-bold bg-emerald-50 px-4 py-3 rounded-lg border border-emerald-200">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                <span>You're subscribed! Watch your inbox for weekly Digital Information Products.</span>
+              </div>
+            ) : (
+              <form onSubmit={handleInlineSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl">
+                <input
+                  id="callout-email-input"
+                  type="email"
+                  required
+                  value={inlineEmail}
+                  onChange={(e) => setInlineEmail(e.target.value)}
+                  placeholder="Enter your work email..."
+                  className="bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 text-sm rounded-lg px-4 py-2.5 focus:outline-none focus:border-[#E2231A] focus:ring-1 focus:ring-[#E2231A] flex-1 min-w-0"
+                />
+                <button
+                  id="callout-subscribe-btn"
+                  type="submit"
+                  style={{ backgroundColor: '#E2231A' }}
+                  className="px-6 py-2.5 hover:bg-[#c91d15] text-white font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-colors shadow-sm text-center shrink-0"
+                >
+                  SUBSCRIBE TO THE NEWSLETTER
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </section>
 
@@ -847,7 +928,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
               <div className="lg:col-span-8 space-y-6">
                 <div>
                   <span className="text-[#ff4d4d] font-mono text-xs font-bold uppercase tracking-widest block mb-2">
-                    [ BATTLE-TESTED AUTHORITY ]
+                    [ BATTLE-TESTED ]
                   </span>
                   <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
                     Not an analyst's theory.<br />
@@ -856,7 +937,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                 </div>
 
                 <p className="text-slate-700 text-base md:text-lg leading-relaxed font-normal">
-                  Holding a Master of Science in Operations Research with a specialization in statistics and mathematical optimization, Pavel bridges frontline incident realities with genuine quantitative models. No vendor sponsorships, zero slide fluff.
+                  Pavel Guarisma is a Senior Service Delivery Manager with 25+ years experience as an ITSM practitioner and customer service advocate. Complementing his professional IT career with a Master of Science in Operations Research specializing in statistics and mathematical optimization, he bridges frontline ITSM and operational realities with genuine quantitative models. No vendor sponsorships, zero slide fluff.
                 </p>
 
                 {/* 4 Authority Metric Counters */}
@@ -1058,17 +1139,17 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                   <span className="font-mono text-xs text-slate-400">TIER 01</span>
                 </div>
                 <h3 className="text-2xl font-bold text-slate-900 mb-2">
-                  Free YouTube Mini-Courses
+                  Free YouTube<br />Mini-Courses
                 </h3>
                 <p className="text-slate-600 text-sm leading-relaxed mb-4 font-normal">
-                  Short, practical video teardowns breaking down specific calculation traps. Learn how to calculate real percentile MTTR in Excel, isolate backlog queues, and construct defensible dashboards.
+                  Short, practical video teardowns breaking down specific metric calculation traps, XLAs, and KPIs. Discussions on general topics relating to ITSM Metrics and KPIs.
                 </p>
 
                 {/* Downloadable material kits notice */}
                 <div className="mb-6 p-3 bg-emerald-50/90 border border-emerald-200 rounded-lg flex items-start gap-2.5 text-xs text-emerald-900">
                   <Download className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   <span className="leading-snug">
-                    <strong className="font-bold">Downloadable Material Kits:</strong> Select mini-courses include companion spreadsheet templates and material kits available for free download.
+                    <strong className="font-bold">Digital Information Products:</strong> Some videos will include the option to request products such as AI skills, CSAT survey templates, prompts, calculation guides, example dashboards, and others.
                   </span>
                 </div>
 
@@ -1084,7 +1165,16 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-100">
+              <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col gap-3">
+                <button
+                  id="tier-01-newsletter-btn"
+                  onClick={() => setShowNewsletterModal(true)}
+                  style={{ backgroundColor: '#2B2B2B', color: '#FFFFFF', border: '1px solid #E5E7EB' }}
+                  className="w-full py-3 hover:bg-[#383838] text-white font-bold text-xs font-mono uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 shadow-sm"
+                >
+                  <Mail className="w-3.5 h-3.5 text-emerald-400" />
+                  GET WEEKLY NEWSLETTER
+                </button>
                 <a 
                   id="browse-youtube-channel-btn"
                   href="https://www.youtube.com/@ITOutcomes-CA" 
@@ -1153,31 +1243,27 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                   Mastering ITSM Metrics: 8 comprehensive modules (4–5 hours) with end-to-end spreadsheet automation models, real-world case audits, and bi-weekly coaching clinics with Pavel.
                 </p>
 
-                <div className="grid grid-cols-2 gap-3 text-xs font-mono text-slate-300">
-                  <div className="p-3 bg-black/40 rounded-lg border border-white/10">
-                    <div className="text-white font-bold">8 Modules</div>
+                <div className="text-xs font-mono text-slate-300">
+                  <button
+                    type="button"
+                    id="flagship-curriculum-btn"
+                    onClick={() => onNavigate && onNavigate('curriculum')}
+                    className="w-full text-left p-3 bg-black/40 hover:bg-black/60 rounded-lg border border-white/10 hover:border-[#ff4d4d]/50 transition-all cursor-pointer group block"
+                  >
+                    <div className="text-white font-bold group-hover:text-[#ff4d4d] transition-colors">8 Modules</div>
                     <div className="text-slate-400 text-[10px]">Complete Syllabus</div>
-                  </div>
-                  <div className="p-3 bg-black/40 rounded-lg border border-white/10">
-                    <div className="text-[#ff4d4d] font-bold">Founding Cohort</div>
-                    <div className="text-slate-400 text-[10px]">50% Launch Discount</div>
-                  </div>
+                  </button>
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-3">
-                <button
-                  onClick={() => scrollTo('scarcity-waitlist')}
-                  className="flex-1 py-3 bg-[#ff4d4d] hover:bg-[#ff3333] text-white font-bold text-xs font-mono uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[#ff4d4d]/25"
+              <div className="mt-8 pt-6 border-t border-white/10 text-center">
+                <div 
+                  id="flagship-coming-soon"
+                  data-endpoint={PORTAL_ENDPOINTS.buyCourse(61)}
+                  className="w-full py-3 bg-white/5 border border-white/10 rounded-lg text-center font-mono font-bold text-xs uppercase tracking-wider text-[#ff4d4d]"
                 >
-                  Join Flagship Waitlist
-                </button>
-                <button
-                  onClick={() => onNavigate && onNavigate('curriculum')}
-                  className="px-4 py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-mono text-xs rounded-lg transition-colors"
-                >
-                  View Syllabus
-                </button>
+                  Coming Soon
+                </div>
               </div>
             </div>
 
@@ -1187,124 +1273,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
       </section>
 
       {/* ========================================================================= */}
-      {/* 8. STAGE 7: INJECT SCARCITY (FOUNDING COHORT WAITLIST) */}
-      {/* ========================================================================= */}
-      <section id="scarcity-waitlist" className="py-24 bg-[#090e17] relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#ff4d4d]/10 blur-[150px] rounded-full pointer-events-none" />
-
-        <div className="max-w-4xl mx-auto px-6 relative z-10">
-          <div className="bg-[#0f172a] border border-[#ff4d4d]/40 rounded-2xl p-8 md:p-12 shadow-2xl overflow-hidden">
-            
-            <div className="text-center max-w-2xl mx-auto mb-10">
-              <span className="text-[#ff4d4d] font-mono text-xs font-bold uppercase tracking-widest block mb-2">
-                [ LIMITED FOUNDING COHORT ENROLLMENT ]
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
-                Secure founding cohort benefits before public launch.
-              </h2>
-              <p className="text-slate-400 text-sm md:text-base font-light">
-                We are launching the Flagship ITSM Metrics Masterclass to a limited group of 100 founding practitioners and managers.
-              </p>
-            </div>
-
-            {/* Scarcity Benefits Checklist */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10 text-xs font-mono">
-              <div className="p-4 bg-[#162033] rounded border border-slate-700 flex items-start gap-3">
-                <Check className="w-4 h-4 text-[#ff4d4d] shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-white block font-bold">Guaranteed 50% Launch Discount</strong>
-                  <span className="text-slate-400">Lock in founding member pricing ($99 instead of $199 retail).</span>
-                </div>
-              </div>
-              <div className="p-4 bg-[#162033] rounded border border-slate-700 flex items-start gap-3">
-                <Check className="w-4 h-4 text-[#ff4d4d] shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-white block font-bold">1-on-1 Dashboard Review Clinic</strong>
-                  <span className="text-slate-400">Pavel Guarisma will personally review your ServiceNow/Jira setup.</span>
-                </div>
-              </div>
-              <div className="p-4 bg-[#162033] rounded border border-slate-700 flex items-start gap-3">
-                <Check className="w-4 h-4 text-[#ff4d4d] shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-white block font-bold">Lifetime Curriculum Upgrades</strong>
-                  <span className="text-slate-400">Includes all future module expansions, spreadsheets, and templates.</span>
-                </div>
-              </div>
-              <div className="p-4 bg-[#162033] rounded border border-slate-700 flex items-start gap-3">
-                <Check className="w-4 h-4 text-[#ff4d4d] shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-white block font-bold">Private Bi-Weekly Office Hours</strong>
-                  <span className="text-slate-400">Direct coaching access to troubleshoot data friction in your org.</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Live Counter Pill */}
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#ff4d4d]/10 border border-[#ff4d4d]/30 text-xs font-mono">
-                <span className="w-2 h-2 rounded-full bg-[#ff4d4d] animate-ping" />
-                <span className="text-slate-300">SEATS REMAINING IN FOUNDING BATCH:</span>
-                <span className="text-[#ff4d4d] font-bold">[ 38 / 100 ]</span>
-              </div>
-            </div>
-
-            {/* Waitlist Form */}
-            {waitlistSuccess ? (
-              <div className="p-6 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-center font-mono">
-                <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
-                <h3 className="text-lg font-bold text-white mb-1">You are locked in!</h3>
-                <p className="text-slate-300 text-xs">
-                  We have reserved your 50% discount and notified Pavel. Watch your inbox for priority cohort release details.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleWaitlistSubmit} className="space-y-4 max-w-2xl mx-auto">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                  <div className="sm:col-span-7">
-                    <input
-                      id="waitlist-email-input"
-                      type="email"
-                      required
-                      placeholder="name@company.com (Work Email)"
-                      value={waitlistEmail}
-                      onChange={(e) => setWaitlistEmail(e.target.value)}
-                      className="w-full bg-[#162033] border border-slate-700 rounded-lg px-4 py-3.5 text-white font-mono text-sm placeholder:text-slate-500 focus:border-[#ff4d4d] focus:outline-none"
-                    />
-                  </div>
-                  <div className="sm:col-span-5">
-                    <select
-                      id="waitlist-role-select"
-                      value={waitlistRole}
-                      onChange={(e) => setWaitlistRole(e.target.value as any)}
-                      className="w-full bg-[#162033] border border-slate-700 rounded-lg px-3 py-3.5 text-slate-300 font-mono text-xs sm:text-sm focus:border-[#ff4d4d] focus:outline-none"
-                    >
-                      <option value="practitioner">Senior Practitioner</option>
-                      <option value="manager">Service Delivery Manager</option>
-                      <option value="executive">CIO / IT Executive</option>
-                    </select>
-                  </div>
-                  <div className="sm:col-span-12">
-                    <button
-                      id="reserve-founding-spot-btn"
-                      type="submit"
-                      className="w-full py-4 bg-[#ff4d4d] hover:bg-[#ff3333] text-white font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[#ff4d4d]/20"
-                    >
-                      Reserve Founding Spot
-                    </button>
-                  </div>
-                </div>
-                <div className="text-center text-[11px] font-mono text-slate-500">
-                  100% Free to Reserve • Zero Spam • One-Click Unsubscribe
-                </div>
-              </form>
-            )}
-
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* 9. FOOTER */}
+      {/* 8. FOOTER */}
       {/* ========================================================================= */}
       <footer className="py-14 bg-[#060a12] border-t border-slate-800 text-slate-400 text-sm">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
@@ -1319,11 +1288,37 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
               <div className="text-xs text-slate-400 mt-1 font-medium">Advanced ITSM Metrics & KPI Training</div>
             </div>
           </div>
-          <div className="flex items-center gap-7 text-slate-300 font-medium text-sm">
-            <button onClick={() => onNavigate && onNavigate('curriculum')} className="hover:text-[#ff4d4d] transition-colors">Curriculum</button>
-            <button onClick={() => onNavigate && onNavigate('business-kpis')} className="hover:text-[#ff4d4d] transition-colors">Deliverables</button>
-            <button onClick={() => onNavigate && onNavigate('contact')} className="hover:text-[#ff4d4d] transition-colors">Contact</button>
+          <div className="flex flex-wrap items-center gap-6 sm:gap-7 text-slate-300 font-medium text-sm">
+            <button 
+              id="footer-newsletter-btn"
+              onClick={() => setShowNewsletterModal(true)} 
+              className="hover:text-[#ff4d4d] transition-colors"
+            >
+              Newsletter
+            </button>
+            <button 
+              id="footer-curriculum-btn"
+              onClick={() => onNavigate && onNavigate('curriculum')} 
+              className="hover:text-[#ff4d4d] transition-colors"
+            >
+              Curriculum
+            </button>
+            <button 
+              id="footer-digital-products-btn"
+              onClick={() => onNavigate && onNavigate('business-kpis')} 
+              className="hover:text-[#ff4d4d] transition-colors"
+            >
+              Digital Products
+            </button>
+            <button 
+              id="footer-contact-btn"
+              onClick={() => onNavigate && onNavigate('contact')} 
+              className="hover:text-[#ff4d4d] transition-colors"
+            >
+              Contact
+            </button>
             <a 
+              id="footer-youtube-link"
               href="https://www.youtube.com/@ITOutcomes-CA" 
               target="_blank" 
               rel="noopener noreferrer"
@@ -1467,6 +1462,117 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
 
                   <div className="text-[10px] text-slate-500 text-center">
                     Instant delivery via Brevo. Zero spam. 1-click unsubscribe.
+                  </div>
+                </form>
+              )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ========================================================================= */}
+      {/* 12. MODAL: WEEKLY 'OUTCOMES OVER OUTPUT' NEWSLETTER SIGNUP */}
+      {/* ========================================================================= */}
+      <AnimatePresence>
+        {showNewsletterModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowNewsletterModal(false)}
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
+            />
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 15 }}
+              className="relative w-full max-w-lg bg-[#0f172a] border border-[#ff4d4d]/50 rounded-xl p-8 z-10 shadow-2xl font-mono text-xs"
+            >
+              <button 
+                id="close-newsletter-modal-btn"
+                onClick={() => setShowNewsletterModal(false)}
+                className="absolute top-4 right-4 text-slate-400 hover:text-white p-1"
+                aria-label="Close Newsletter Modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <span className="text-[#ff4d4d] font-bold uppercase tracking-wider block mb-1">
+                WEEKLY EXECUTIVE BRIEFING
+              </span>
+              <h3 className="text-xl font-bold text-white mb-2 font-sans">
+                Outcomes over Output
+              </h3>
+              <p className="text-slate-400 text-xs mb-6 font-light font-sans">
+                Join IT leaders and senior service delivery practitioners. Delivered every Tuesday morning by Pavel Guarisma: practical statistical models, debunking KPI theater, and board-ready metric frameworks.
+              </p>
+
+              {newsletterSubmitted ? (
+                <div className="p-6 bg-emerald-500/10 border border-emerald-500/30 rounded text-center">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
+                  <h4 className="text-sm font-bold text-white mb-1">You're Subscribed!</h4>
+                  <p className="text-slate-300 text-[11px] mb-4">
+                    Confirmation sent to <span className="text-white font-bold">{newsletterEmail}</span>. Watch for the next Tuesday briefing.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2 justify-center">
+                    <a
+                      href={PORTAL_ENDPOINTS.freeRegistration}
+                      className="px-4 py-2 bg-[#ff4d4d] text-white font-bold rounded text-xs inline-flex items-center justify-center gap-1.5"
+                    >
+                      Get Free Foundation Access -&gt;
+                    </a>
+                    <button
+                      onClick={() => {
+                        setShowNewsletterModal(false);
+                        setShowVideoModal(true);
+                      }}
+                      className="px-4 py-2 bg-slate-800 text-slate-300 hover:text-white font-bold rounded text-xs"
+                    >
+                      Watch 1-Hr QuickStart
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-slate-300 mb-1 text-[11px]">Work Email Address *</label>
+                    <input
+                      id="newsletter-email-input"
+                      type="email"
+                      required
+                      placeholder="alex@company.com"
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      className="w-full bg-[#162033] border border-slate-700 rounded px-3.5 py-2.5 text-white placeholder:text-slate-500 focus:border-[#ff4d4d] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-300 mb-1 text-[11px]">Your Role Category *</label>
+                    <select
+                      id="newsletter-role-select"
+                      value={newsletterRole}
+                      onChange={(e) => setNewsletterRole(e.target.value)}
+                      className="w-full bg-[#162033] border border-slate-700 rounded px-3.5 py-2.5 text-slate-200 focus:border-[#ff4d4d] focus:outline-none"
+                    >
+                      <option value="practitioner">Senior Practitioner / Desk Lead</option>
+                      <option value="manager">Service Delivery Manager / Director</option>
+                      <option value="executive">CIO / VP / IT Executive</option>
+                    </select>
+                  </div>
+
+                  <button
+                    id="newsletter-submit-btn"
+                    type="submit"
+                    className="w-full py-3 bg-[#ff4d4d] hover:bg-[#ff3333] text-white font-bold uppercase tracking-wider rounded transition-colors shadow-lg shadow-[#ff4d4d]/20 mt-2 flex items-center justify-center gap-2"
+                  >
+                    <Mail className="w-4 h-4" />
+                    Subscribe to 'Outcomes over Output' -&gt;
+                  </button>
+
+                  <div className="text-[10px] text-slate-500 text-center">
+                    Zero spam. No sponsor ads. Unsubscribe anytime with 1 click.
                   </div>
                 </form>
               )}

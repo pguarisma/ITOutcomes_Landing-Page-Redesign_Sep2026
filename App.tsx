@@ -3,6 +3,7 @@ import { Concept1DualDepth } from './Concept1DualDepth';
 import { CurriculumPage } from './CurriculumPage';
 import { BusinessKPIsPage } from './BusinessKPIsPage';
 import { ContactPage } from './ContactPage';
+import { PORTAL_ENDPOINTS } from './config/endpoints';
 
 type ViewState = 'landing' | 'curriculum' | 'business-kpis' | 'contact';
 
@@ -28,15 +29,9 @@ export default function App() {
     }, 0);
   };
 
-  // Enroll button on curriculum page
+  // Enroll button: direct express single-item checkout
   const goToEnroll = () => {
-    setView('landing');
-    setTimeout(() => {
-      const waitlistSection = document.getElementById('scarcity-waitlist') || document.getElementById('pricing');
-      if (waitlistSection) {
-        waitlistSection.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 100);
+    window.location.href = PORTAL_ENDPOINTS.buyCourse(61);
   };
 
   // Render secondary sub-pages if navigated away from landing

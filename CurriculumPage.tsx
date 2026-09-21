@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ChevronDown, BookOpen, Target } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft, ChevronDown, BookOpen, Target, X, CheckCircle2, Mail } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BrandLogo } from './LandingPage';
+import { PORTAL_ENDPOINTS } from './config/endpoints';
 
 const curriculumData = [
   {
@@ -38,8 +39,30 @@ const curriculumData = [
   }
 ];
 
-export const CurriculumPage = ({ onBack, onEnroll }: { onBack: () => void, onEnroll: () => void }) => {
+export const CurriculumPage = ({ onBack, onEnroll }: { onBack: () => void, onEnroll?: () => void }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  // Newsletter Modal State
+  const [showNewsletterModal, setShowNewsletterModal] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterRole, setNewsletterRole] = useState('practitioner');
+  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowNewsletterModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail) return;
+    setNewsletterSubmitted(true);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-[#ff4d4d] selection:text-white">
@@ -65,7 +88,7 @@ export const CurriculumPage = ({ onBack, onEnroll }: { onBack: () => void, onEnr
       <main className="max-w-4xl mx-auto px-6 py-16">
         <div className="mb-16 text-center">
           <div className="inline-block px-3 py-1 bg-[#ff4d4d]/10 text-[#ff4d4d] rounded-full text-xs font-bold uppercase tracking-widest mb-6">
-            Detailed Syllabus
+            COMING SOON!
           </div>
           <h1 className="text-4xl md:text-5xl font-black mb-6 tracking-tight">
             ITSM Metrics & KPIs:<br/>Training Module Curriculum
@@ -140,16 +163,115 @@ export const CurriculumPage = ({ onBack, onEnroll }: { onBack: () => void, onEnr
           <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-[#ff4d4d]/20 via-transparent to-transparent"></div>
           <div className="relative z-10">
             <h3 className="text-2xl font-bold mb-4">Ready to master these metrics?</h3>
-            <p className="text-slate-400 mb-8 max-w-lg mx-auto">Join the next cohort and get access to all 8 modules, plus templates and live coaching.</p>
+            <p className="text-slate-400 mb-8 max-w-lg mx-auto">
+              Sign up for the Output to Outcomes weekly newsletter and be the first to know when the course becomes available for enrollment
+            </p>
             <button 
-              onClick={onEnroll}
-              className="bg-[#ff4d4d] hover:bg-[#ff3333] text-white px-8 py-3 rounded-lg font-bold transition-all shadow-lg shadow-[#ff4d4d]/25"
+              id="curriculum-enroll-now-btn"
+              onClick={() => setShowNewsletterModal(true)}
+              data-endpoint={PORTAL_ENDPOINTS.buyCourse(61)}
+              className="bg-[#ff4d4d] hover:bg-[#ff3333] text-white px-8 py-3.5 rounded-lg font-bold transition-all shadow-lg shadow-[#ff4d4d]/25 uppercase font-mono tracking-wider text-sm inline-flex items-center gap-2"
             >
-              Enroll Now
+              SIGN UP!
             </button>
           </div>
         </div>
       </main>
+
+      {/* Modal: Weekly 'Outcomes over Output' Newsletter Signup */}
+      <AnimatePresence>
+        {showNewsletterModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowNewsletterModal(false)}
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
+            />
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 15 }}
+              className="relative w-full max-w-lg bg-[#0f172a] border border-[#ff4d4d]/50 rounded-xl p-8 z-10 shadow-2xl font-mono text-xs text-white"
+            >
+              <button 
+                id="close-curriculum-newsletter-modal-btn"
+                onClick={() => setShowNewsletterModal(false)}
+                className="absolute top-4 right-4 text-slate-400 hover:text-white p-1"
+                aria-label="Close Newsletter Modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <span className="text-[#ff4d4d] font-bold uppercase tracking-wider block mb-1">
+                WEEKLY EXECUTIVE BRIEFING
+              </span>
+              <h3 className="text-xl font-bold text-white mb-2 font-sans">
+                Outcomes over Output
+              </h3>
+              <p className="text-slate-400 text-xs mb-6 font-light font-sans">
+                Join IT leaders and senior service delivery practitioners. Delivered every Tuesday morning by Pavel Guarisma: practical statistical models, debunking KPI theater, and board-ready metric frameworks.
+              </p>
+
+              {newsletterSubmitted ? (
+                <div className="p-6 bg-emerald-500/10 border border-emerald-500/30 rounded text-center">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
+                  <h4 className="text-sm font-bold text-white mb-1">You're Subscribed!</h4>
+                  <p className="text-slate-300 text-[11px] mb-4">
+                    Confirmation sent to <span className="text-white font-bold">{newsletterEmail}</span>. You will be the first to know when the course becomes available for enrollment.
+                  </p>
+                  <button
+                    onClick={() => setShowNewsletterModal(false)}
+                    className="px-5 py-2 bg-[#ff4d4d] hover:bg-[#ff3333] text-white font-bold rounded text-xs transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-slate-300 mb-1 text-[11px]">Work Email Address *</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="alex@company.com"
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      className="w-full bg-[#162033] border border-slate-700 rounded px-3.5 py-2.5 text-white placeholder:text-slate-500 focus:border-[#ff4d4d] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-300 mb-1 text-[11px]">Your Role Category *</label>
+                    <select
+                      value={newsletterRole}
+                      onChange={(e) => setNewsletterRole(e.target.value)}
+                      className="w-full bg-[#162033] border border-slate-700 rounded px-3.5 py-2.5 text-slate-200 focus:border-[#ff4d4d] focus:outline-none"
+                    >
+                      <option value="practitioner">Senior Practitioner / Desk Lead</option>
+                      <option value="manager">Service Delivery Manager / Director</option>
+                      <option value="executive">CIO / VP / IT Executive</option>
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3 bg-[#ff4d4d] hover:bg-[#ff3333] text-white font-bold uppercase tracking-wider rounded transition-colors shadow-lg shadow-[#ff4d4d]/20 mt-2 flex items-center justify-center gap-2"
+                  >
+                    <Mail className="w-4 h-4" />
+                    Subscribe to 'Outcomes over Output' -&gt;
+                  </button>
+
+                  <div className="text-[10px] text-slate-500 text-center">
+                    Instant delivery via Brevo. Zero spam. 1-click unsubscribe.
+                  </div>
+                </form>
+              )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
