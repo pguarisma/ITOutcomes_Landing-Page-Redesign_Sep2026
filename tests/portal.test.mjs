@@ -73,6 +73,13 @@ describe('PORTAL_ENDPOINTS Unit Tests', async () => {
       'https://dev.itoutcomes.ca/checkout/?add-to-cart=62'
     );
   });
+
+  it('should resolve newsletterSubscribe endpoint to Brevo proxy', () => {
+    assert.equal(
+      PORTAL_ENDPOINTS.newsletterSubscribe,
+      'https://portal.itoutcomes.ca/wp-json/itoutcomes/v1/subscribe'
+    );
+  });
 });
 
 describe('PROD_ENDPOINTS and Environment Isolation Tests', async () => {
@@ -177,6 +184,17 @@ describe('Frontend Component Wiring & Express Checkout Integration Tests', () =>
     assert.match(conceptContent, /import\s+\{\s*PORTAL_ENDPOINTS\s*\}\s+from\s+'\.\/config\/endpoints'/);
     assert.match(conceptContent, /PORTAL_ENDPOINTS\.freeRegistration/);
     assert.match(conceptContent, /PORTAL_ENDPOINTS\.buyCourse\(61\)/);
+  });
+
+  it('Concept1DualDepth.tsx should wire newsletter subscription to newsletterService', () => {
+    const conceptContent = fs.readFileSync(path.join(frontendDir, 'Concept1DualDepth.tsx'), 'utf8');
+    assert.match(conceptContent, /import\s+\{\s*subscribeToNewsletter\s*\}\s+from\s+'\.\/services\/newsletterService'/);
+    assert.match(conceptContent, /subscribeToNewsletter\(\{/);
+    assert.match(conceptContent, /id="newsletter-email-input"/);
+    assert.match(conceptContent, /id="newsletter-role-select"/);
+    assert.match(conceptContent, /id="newsletter-submit-btn"/);
+    assert.match(conceptContent, /id="callout-email-input"/);
+    assert.match(conceptContent, /id="callout-subscribe-btn"/);
   });
 
   it('No shopping carts, cart drawers, or quantity selectors exist in source code', () => {

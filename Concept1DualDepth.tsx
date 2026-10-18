@@ -37,7 +37,9 @@ import {
   Send,
   Lock,
   ChevronDown,
-  Mail
+  Mail,
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -53,6 +55,7 @@ import {
 } from 'recharts';
 import { PORTAL_ENDPOINTS } from './config/endpoints';
 import { BrandLogo } from './LandingPage';
+import { subscribeToNewsletter } from './services/newsletterService';
 
 export interface ConceptProps {
   onNavigate?: (page: string) => void;
@@ -64,6 +67,22 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
   
   // Video Lightbox State
   const [showVideoModal, setShowVideoModal] = useState(false);
+  const [activeVideoId, setActiveVideoId] = useState('eUp-xynIdLk');
+  const [activeVideoTitle, setActiveVideoTitle] = useState('IT Outcomes Quickstart Course');
+
+  const openVideoModal = (videoId: string = 'eUp-xynIdLk', title: string = 'IT Outcomes Quickstart Course') => {
+    setActiveVideoId(videoId);
+    setActiveVideoTitle(title);
+    setShowVideoModal(true);
+  };
+
+  const miniCourses = [
+    { id: '7cwSOIGMvac', title: 'Stop Using Fixed Averages for Dynamic Data' },
+    { id: 'mb6u9aHpOG0', title: 'False Resolution Rates of AI Agents' },
+    { id: '0nP4tn0JsQc', title: 'XLA: Customer Effort Index' },
+    { id: 'QXt4rEWGZ1M', title: 'MTTR Gaming: Audit Severity Downgrades' },
+    { id: 'a3GjtCs6hYE', title: 'AI Spiked MTTR?: AI Makes MTTR Look Worse' },
+  ];
 
   // Material Kit Modal State
   const [showKitModal, setShowKitModal] = useState(false);
@@ -90,16 +109,32 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
   const [showNewsletterModal, setShowNewsletterModal] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterRole, setNewsletterRole] = useState('practitioner');
+  const [newsletterLoading, setNewsletterLoading] = useState(false);
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
 
   // Inline Callout Newsletter State
   const [inlineEmail, setInlineEmail] = useState('');
+  const [inlineLoading, setInlineLoading] = useState(false);
+  const [inlineError, setInlineError] = useState<string | null>(null);
   const [inlineSubmitted, setInlineSubmitted] = useState(false);
 
-  const handleInlineSubmit = (e: React.FormEvent) => {
+  const handleInlineSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inlineEmail) return;
-    setInlineSubmitted(true);
+    if (!inlineEmail || inlineLoading) return;
+    setInlineLoading(true);
+    setInlineError(null);
+    try {
+      await subscribeToNewsletter({
+        email: inlineEmail.trim(),
+        source: 'inline_callout',
+      });
+      setInlineSubmitted(true);
+    } catch (err: any) {
+      setInlineError(err.message || 'Subscription failed. Please check your email and try again.');
+    } finally {
+      setInlineLoading(false);
+    }
   };
 
   // Interactive MTTR / Incident Distribution Demo in Section 3
@@ -146,13 +181,36 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
     }
   };
 
+  // Modal state reset helpers
+  const setModalStatus = (status: 'idle' | 'loading' | 'success') => {
+    if (status === 'idle') {
+      setNewsletterSubmitted(false);
+      setNewsletterLoading(false);
+    } else if (status === 'loading') {
+      setNewsletterLoading(true);
+      setNewsletterSubmitted(false);
+    } else if (status === 'success') {
+      setNewsletterSubmitted(true);
+      setNewsletterLoading(false);
+    }
+  };
+  const setModalEmail = (email: string) => setNewsletterEmail(email);
+  const setModalError = (error: string | null) => setNewsletterError(error);
+
+  const handleCloseNewsletterModal = () => {
+    setShowNewsletterModal(false);
+    setModalStatus('idle');
+    setModalEmail('');
+    setModalError('');
+  };
+
   // Esc key listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setShowVideoModal(false);
         setShowKitModal(false);
-        setShowNewsletterModal(false);
+        handleCloseNewsletterModal();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -165,10 +223,23 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
     setKitSubmitted(true);
   };
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail) return;
-    setNewsletterSubmitted(true);
+    if (!newsletterEmail || newsletterLoading) return;
+    setNewsletterLoading(true);
+    setNewsletterError(null);
+    try {
+      await subscribeToNewsletter({
+        email: newsletterEmail.trim(),
+        role: newsletterRole,
+        source: 'modal',
+      });
+      setNewsletterSubmitted(true);
+    } catch (err: any) {
+      setNewsletterError(err.message || 'Subscription failed. Please check your email and try again.');
+    } finally {
+      setNewsletterLoading(false);
+    }
   };
 
 
@@ -264,7 +335,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                 </button>
 
                 <button
-                  onClick={() => setShowVideoModal(true)}
+                  onClick={() => openVideoModal()}
                   className="px-5 py-3.5 bg-[#1e293b] hover:bg-slate-800 border border-slate-700 text-slate-200 rounded-lg font-bold text-xs font-mono uppercase tracking-wider transition-all flex items-center justify-center gap-2"
                 >
                   <Play className="w-4 h-4 text-[#ff4d4d] fill-current" />
@@ -733,24 +804,38 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                 <span>You're subscribed! Watch your inbox for weekly Digital Information Products.</span>
               </div>
             ) : (
-              <form onSubmit={handleInlineSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl">
-                <input
-                  id="callout-email-input"
-                  type="email"
-                  required
-                  value={inlineEmail}
-                  onChange={(e) => setInlineEmail(e.target.value)}
-                  placeholder="Enter your work email..."
-                  className="bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 text-sm rounded-lg px-4 py-2.5 focus:outline-none focus:border-[#E2231A] focus:ring-1 focus:ring-[#E2231A] flex-1 min-w-0"
-                />
-                <button
-                  id="callout-subscribe-btn"
-                  type="submit"
-                  style={{ backgroundColor: '#E2231A' }}
-                  className="px-6 py-2.5 hover:bg-[#c91d15] text-white font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-colors shadow-sm text-center shrink-0"
-                >
-                  SUBSCRIBE TO THE NEWSLETTER
-                </button>
+              <form onSubmit={handleInlineSubmit} className="space-y-3 max-w-xl">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <input
+                    id="callout-email-input"
+                    type="email"
+                    required
+                    disabled={inlineLoading}
+                    value={inlineEmail}
+                    onChange={(e) => {
+                      setInlineEmail(e.target.value);
+                      if (inlineError) setInlineError(null);
+                    }}
+                    placeholder="Enter your work email..."
+                    className="bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 text-sm rounded-lg px-4 py-2.5 focus:outline-none focus:border-[#E2231A] focus:ring-1 focus:ring-[#E2231A] flex-1 min-w-0 disabled:opacity-60"
+                  />
+                  <button
+                    id="callout-subscribe-btn"
+                    type="submit"
+                    disabled={inlineLoading}
+                    style={{ backgroundColor: '#E2231A' }}
+                    className="px-6 py-2.5 hover:bg-[#c91d15] text-white font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-colors shadow-sm text-center shrink-0 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    {inlineLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    {inlineLoading ? 'SUBSCRIBING...' : 'SUBSCRIBE TO THE NEWSLETTER'}
+                  </button>
+                </div>
+                {inlineError && (
+                  <div className="flex items-center gap-2 text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2 text-xs font-mono">
+                    <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+                    <span>{inlineError}</span>
+                  </div>
+                )}
               </form>
             )}
           </div>
@@ -1153,14 +1238,23 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                   </span>
                 </div>
 
-                <div className="space-y-3 font-mono text-xs">
-                  <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-800 font-medium">Stop Using Fixed Averages for Dynamic Data</span>
-                    <span className="text-[#ff4d4d] font-bold">9 min</span>
+                <div>
+                  <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-2 px-1">
+                    <span>Featured Videos ({miniCourses.length})</span>
+                    <span>Scroll ↕</span>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-800 font-medium">False Resolution Rates of AI Agents</span>
-                    <span className="text-[#ff4d4d] font-bold">4 min</span>
+                  <div className="max-h-[132px] overflow-y-auto pr-1.5 space-y-2.5 font-mono text-xs">
+                    {miniCourses.map((video) => (
+                      <button
+                        key={video.id}
+                        type="button"
+                        onClick={() => openVideoModal(video.id, video.title)}
+                        className="w-full text-left p-3 bg-slate-50 hover:bg-red-50/60 rounded-lg border border-slate-200 hover:border-[#ff4d4d]/40 transition-all flex items-center justify-between gap-3 group cursor-pointer"
+                      >
+                        <span className="text-slate-800 group-hover:text-slate-950 font-medium leading-snug">{video.title}</span>
+                        <Play className="w-3.5 h-3.5 text-[#ff4d4d] fill-current shrink-0 group-hover:scale-110 transition-transform" />
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -1218,7 +1312,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
 
               <div className="mt-8 pt-6 border-t border-slate-100">
                 <button
-                  onClick={() => setShowVideoModal(true)}
+                  onClick={() => openVideoModal()}
                   className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs font-mono uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 border border-slate-200"
                 >
                   <Play className="w-4 h-4 text-[#ff4d4d] fill-current" />
@@ -1267,6 +1361,36 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
               </div>
             </div>
 
+          </div>
+
+          {/* INTERACTIVE TOOL: Customer Effort Index Calculator */}
+          <div className="mt-8 bg-white border border-slate-200/90 rounded-2xl p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-sm hover:shadow-lg transition-all">
+            <div className="max-w-3xl">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
+                  UNRESTRICTED ACCESS // XLA DIAGNOSTIC
+                </span>
+              </div>
+              <h3 className="text-2xl font-bold text-slate-900 mb-2">
+                Interactive Tool
+              </h3>
+              <p className="text-slate-600 text-sm leading-relaxed font-normal">
+                High SLA scores sometimes hide user friction because processing speed masks real support drag. This tool will help you calculate a Cumulative Effort Index XLA to gauge the 'true' experience your users are having.
+              </p>
+            </div>
+
+            <div className="shrink-0">
+              <button
+                type="button"
+                id="interactive-cei-calculator-btn"
+                onClick={() => onNavigate && onNavigate('cei-calculator')}
+                className="group w-full lg:w-auto px-6 py-4 bg-slate-900 hover:bg-[#ff4d4d] text-white font-bold text-xs font-mono uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-2.5 shadow-sm cursor-pointer"
+              >
+                <Sliders className="w-4 h-4 text-[#ff4d4d] group-hover:text-white transition-colors shrink-0" />
+                <span>Interactive Customer Effort Index Calculator</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
+            </div>
           </div>
 
         </div>
@@ -1361,8 +1485,8 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                 <X className="w-5 h-5" />
               </button>
               <iframe
-                src="https://www.youtube.com/embed/eUp-xynIdLk?autoplay=1&rel=0&modestbranding=1"
-                title="IT Outcomes Quickstart Course"
+                src={`https://www.youtube.com/embed/${activeVideoId}?autoplay=1&rel=0&modestbranding=1`}
+                title={activeVideoTitle}
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
@@ -1417,9 +1541,10 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                     Check your inbox at <span className="text-white font-bold">{kitEmail}</span>.
                   </p>
                   <button
+                    data-endpoint={PORTAL_ENDPOINTS.freeRegistration}
                     onClick={() => {
                       setShowKitModal(false);
-                      setShowVideoModal(true);
+                      openVideoModal();
                     }}
                     className="px-4 py-2 bg-[#ff4d4d] text-white font-bold rounded text-xs"
                   >
@@ -1480,7 +1605,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setShowNewsletterModal(false)}
+              onClick={handleCloseNewsletterModal}
               className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
             />
             <motion.div 
@@ -1491,7 +1616,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
             >
               <button 
                 id="close-newsletter-modal-btn"
-                onClick={() => setShowNewsletterModal(false)}
+                onClick={handleCloseNewsletterModal}
                 className="absolute top-4 right-4 text-slate-400 hover:text-white p-1"
                 aria-label="Close Newsletter Modal"
               >
@@ -1512,39 +1637,51 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                 <div className="p-6 bg-emerald-500/10 border border-emerald-500/30 rounded text-center">
                   <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
                   <h4 className="text-sm font-bold text-white mb-1">You're Subscribed!</h4>
-                  <p className="text-slate-300 text-[11px] mb-4">
+                  <p className="text-slate-300 text-[11px] mb-5">
                     Confirmation sent to <span className="text-white font-bold">{newsletterEmail}</span>. Watch for the next Tuesday briefing.
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-2 justify-center">
-                    <a
-                      href={PORTAL_ENDPOINTS.freeRegistration}
-                      className="px-4 py-2 bg-[#ff4d4d] text-white font-bold rounded text-xs inline-flex items-center justify-center gap-1.5"
-                    >
-                      Get Free Foundation Access -&gt;
-                    </a>
+                  <div className="flex flex-col sm:flex-row gap-2.5 justify-center items-center">
                     <button
                       onClick={() => {
-                        setShowNewsletterModal(false);
-                        setShowVideoModal(true);
+                        handleCloseNewsletterModal();
+                        openVideoModal();
                       }}
-                      className="px-4 py-2 bg-slate-800 text-slate-300 hover:text-white font-bold rounded text-xs"
+                      className="w-full sm:w-auto px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-bold rounded-lg text-xs transition-colors flex items-center justify-center gap-2 border border-slate-700"
                     >
+                      <Play className="w-3.5 h-3.5 text-[#ff4d4d] fill-current" />
                       Watch 1-Hr QuickStart
+                    </button>
+                    <button
+                      onClick={handleCloseNewsletterModal}
+                      className="w-full sm:w-auto px-5 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white font-bold rounded-lg text-xs transition-colors border border-white/10"
+                    >
+                      Close
                     </button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleNewsletterSubmit} className="space-y-4">
+                  {newsletterError && (
+                    <div className="flex items-center gap-2 text-red-400 bg-red-950/40 border border-red-800/60 rounded px-3.5 py-2.5 text-[11px] font-mono">
+                      <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                      <span>{newsletterError}</span>
+                    </div>
+                  )}
+
                   <div>
                     <label className="block text-slate-300 mb-1 text-[11px]">Work Email Address *</label>
                     <input
                       id="newsletter-email-input"
                       type="email"
                       required
+                      disabled={newsletterLoading}
                       placeholder="alex@company.com"
                       value={newsletterEmail}
-                      onChange={(e) => setNewsletterEmail(e.target.value)}
-                      className="w-full bg-[#162033] border border-slate-700 rounded px-3.5 py-2.5 text-white placeholder:text-slate-500 focus:border-[#ff4d4d] focus:outline-none"
+                      onChange={(e) => {
+                        setNewsletterEmail(e.target.value);
+                        if (newsletterError) setNewsletterError(null);
+                      }}
+                      className="w-full bg-[#162033] border border-slate-700 rounded px-3.5 py-2.5 text-white placeholder:text-slate-500 focus:border-[#ff4d4d] focus:outline-none disabled:opacity-60"
                     />
                   </div>
 
@@ -1552,9 +1689,10 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                     <label className="block text-slate-300 mb-1 text-[11px]">Your Role Category *</label>
                     <select
                       id="newsletter-role-select"
+                      disabled={newsletterLoading}
                       value={newsletterRole}
                       onChange={(e) => setNewsletterRole(e.target.value)}
-                      className="w-full bg-[#162033] border border-slate-700 rounded px-3.5 py-2.5 text-slate-200 focus:border-[#ff4d4d] focus:outline-none"
+                      className="w-full bg-[#162033] border border-slate-700 rounded px-3.5 py-2.5 text-slate-200 focus:border-[#ff4d4d] focus:outline-none disabled:opacity-60"
                     >
                       <option value="practitioner">Senior Practitioner / Desk Lead</option>
                       <option value="manager">Service Delivery Manager / Director</option>
@@ -1565,10 +1703,20 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                   <button
                     id="newsletter-submit-btn"
                     type="submit"
-                    className="w-full py-3 bg-[#ff4d4d] hover:bg-[#ff3333] text-white font-bold uppercase tracking-wider rounded transition-colors shadow-lg shadow-[#ff4d4d]/20 mt-2 flex items-center justify-center gap-2"
+                    disabled={newsletterLoading}
+                    className="w-full py-3 bg-[#ff4d4d] hover:bg-[#ff3333] text-white font-bold uppercase tracking-wider rounded transition-colors shadow-lg shadow-[#ff4d4d]/20 mt-2 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
                   >
-                    <Mail className="w-4 h-4" />
-                    Subscribe to 'Outcomes over Output' -&gt;
+                    {newsletterLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Subscribing...
+                      </>
+                    ) : (
+                      <>
+                        <Mail className="w-4 h-4" />
+                        Subscribe to 'Outcomes over Output' -&gt;
+                      </>
+                    )}
                   </button>
 
                   <div className="text-[10px] text-slate-500 text-center">

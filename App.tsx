@@ -3,9 +3,10 @@ import { Concept1DualDepth } from './Concept1DualDepth';
 import { CurriculumPage } from './CurriculumPage';
 import { BusinessKPIsPage } from './BusinessKPIsPage';
 import { ContactPage } from './ContactPage';
+import CumulativeEffortCalculator from './CumulativeEffortCalculator';
 import { PORTAL_ENDPOINTS } from './config/endpoints';
 
-type ViewState = 'landing' | 'curriculum' | 'business-kpis' | 'contact';
+type ViewState = 'landing' | 'curriculum' | 'business-kpis' | 'contact' | 'cei-calculator';
 
 export default function App() {
   const [view, setView] = useState<ViewState>('landing');
@@ -17,6 +18,7 @@ export default function App() {
     if (page === 'curriculum') setView('curriculum');
     else if (page === 'business-kpis') setView('business-kpis');
     else if (page === 'contact') setView('contact');
+    else if (page === 'cei-calculator') setView('cei-calculator');
     else setView('landing');
     window.scrollTo(0, 0);
   };
@@ -45,6 +47,10 @@ export default function App() {
 
   if (view === 'contact') {
     return <ContactPage onBack={goBack} />;
+  }
+
+  if (view === 'cei-calculator') {
+    return <CumulativeEffortCalculator onBack={goBack} onNavigate={handleNavigate} />;
   }
 
   return (

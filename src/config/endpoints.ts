@@ -4,6 +4,7 @@ export interface PortalEndpoints {
   buyCourse: (productId?: number | string) => string;
   buyDeliverable: (deliverableId?: number | string) => string;
   login: string;
+  newsletterSubscribe: string;
 }
 
 /**
@@ -26,6 +27,7 @@ export const PROD_ENDPOINTS: PortalEndpoints = {
   buyDeliverable: (deliverableId: number | string = DEFAULT_DELIVERABLE_ID) =>
     `https://portal.itoutcomes.ca/checkout/?add-to-cart=${deliverableId}`,
   login: 'https://portal.itoutcomes.ca/wp-login.php',
+  newsletterSubscribe: 'https://portal.itoutcomes.ca/wp-json/itoutcomes/v1/subscribe',
 };
 
 export const DEV_ENDPOINTS: PortalEndpoints = {
@@ -36,6 +38,7 @@ export const DEV_ENDPOINTS: PortalEndpoints = {
   buyDeliverable: (deliverableId: number | string = DEFAULT_DELIVERABLE_ID) =>
     `https://dev.itoutcomes.ca/checkout/?add-to-cart=${deliverableId}`,
   login: 'https://dev.itoutcomes.ca/wp-login.php',
+  newsletterSubscribe: 'https://portal.itoutcomes.ca/wp-json/itoutcomes/v1/subscribe',
 };
 
 export const PORTAL_ENDPOINTS: PortalEndpoints = IS_PRODUCTION
