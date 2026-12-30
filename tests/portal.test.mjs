@@ -170,15 +170,6 @@ describe('Frontend Component Wiring & Express Checkout Integration Tests', () =>
     assert.match(kpiContent, /id="download-banking-kpi-btn"/);
   });
 
-  it('LandingPage.tsx should wire deliverables, pricing, and footer links to PORTAL_ENDPOINTS', () => {
-    const landingContent = fs.readFileSync(path.join(frontendDir, 'LandingPage.tsx'), 'utf8');
-    assert.match(landingContent, /import\s+\{\s*PORTAL_ENDPOINTS\s*\}\s+from\s+'\.\/config\/endpoints'/);
-    assert.match(landingContent, /PORTAL_ENDPOINTS\.buyDeliverable\(62\)/);
-    assert.match(landingContent, /PORTAL_ENDPOINTS\.freeRegistration/);
-    assert.match(landingContent, /PORTAL_ENDPOINTS\.buyCourse\(61\)/);
-    assert.match(landingContent, /PORTAL_ENDPOINTS\.login/);
-  });
-
   it('Concept1DualDepth.tsx should wire Free Material Kit and Flagship Course to PORTAL_ENDPOINTS', () => {
     const conceptContent = fs.readFileSync(path.join(frontendDir, 'Concept1DualDepth.tsx'), 'utf8');
     assert.match(conceptContent, /import\s+\{\s*PORTAL_ENDPOINTS\s*\}\s+from\s+'\.\/config\/endpoints'/);
@@ -198,7 +189,7 @@ describe('Frontend Component Wiring & Express Checkout Integration Tests', () =>
   });
 
   it('No shopping carts, cart drawers, or quantity selectors exist in source code', () => {
-    const filesToCheck = ['App.tsx', 'LandingPage.tsx', 'CurriculumPage.tsx', 'BusinessKPIsPage.tsx', 'Concept1DualDepth.tsx'];
+    const filesToCheck = ['App.tsx', 'CurriculumPage.tsx', 'BusinessKPIsPage.tsx', 'Concept1DualDepth.tsx', 'CumulativeEffortCalculator.tsx'];
     for (const file of filesToCheck) {
       const content = fs.readFileSync(path.join(frontendDir, file), 'utf8');
       assert.doesNotMatch(content, /cart-drawer|cartDrawer|shopping-cart|cart-sidebar/i);

@@ -17,7 +17,7 @@ export const DEFAULT_DELIVERABLE_ID: number = 62;
  * Toggle environment target for portal endpoints.
  * Set to false by default for staging validation against dev.itoutcomes.ca.
  */
-export const IS_PRODUCTION: boolean = false;
+export const IS_PRODUCTION: boolean = true;
 
 export const PROD_ENDPOINTS: PortalEndpoints = {
   freeRegistration: 'https://portal.itoutcomes.ca/membership-checkout/?level=1',

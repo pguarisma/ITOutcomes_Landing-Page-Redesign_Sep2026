@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, ChevronDown, BookOpen, Target, X, CheckCircle2, Mail } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BrandLogo } from './LandingPage';
+import { BrandLogo } from './BrandLogo';
 import { PORTAL_ENDPOINTS } from './config/endpoints';
 
 const curriculumData = [

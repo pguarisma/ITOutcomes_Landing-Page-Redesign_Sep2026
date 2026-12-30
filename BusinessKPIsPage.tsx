@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowLeft, FileSpreadsheet } from 'lucide-react';
-import { BrandLogo } from './LandingPage';
+import { BrandLogo } from './BrandLogo';
 import { PORTAL_ENDPOINTS } from './config/endpoints';
 
 export const BusinessKPIsPage = ({ onBack }: { onBack: () => void, onEnroll?: () => void }) => {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Mail, MessageSquare, AlertCircle, Copy, Check } from 'lucide-react';
-import { BrandLogo } from './LandingPage';
+import { BrandLogo } from './BrandLogo';
 
 interface ContactPageProps {
   onBack: () => void;

@@ -54,7 +54,7 @@ import {
   Bar
 } from 'recharts';
 import { PORTAL_ENDPOINTS } from './config/endpoints';
-import { BrandLogo } from './LandingPage';
+import { BrandLogo } from './BrandLogo';
 import { subscribeToNewsletter } from './services/newsletterService';
 
 export interface ConceptProps {

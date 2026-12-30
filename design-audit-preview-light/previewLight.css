@@ -1,0 +1,106 @@
+/* Scoped styles for /design-audit-preview-light only.
+   Production homepage and dark preview styles remain completely untouched. */
+
+.dapl-root {
+  --dapl-bg: #ffffff;
+  --dapl-bg-alt: #f8fafc;
+  --dapl-surface: #ffffff;
+  --dapl-surface-subtle: #f1f5f9;
+  --dapl-border: #e2e8f0;
+  --dapl-border-strong: #cbd5e1;
+  --dapl-text: #0f172a;
+  --dapl-text-secondary: #334155;
+  --dapl-text-muted: #475569;
+  --dapl-accent: #e63946;
+  --dapl-accent-bright: #ff4d4d;
+  --dapl-accent-hover: #dc2626;
+  --dapl-emerald: #047857;
+  --dapl-amber: #b45309;
+  --dapl-indigo: #4338ca;
+
+  /* Strict 3-size body scale (hero H1 & brand wordmark exempt) */
+  --dapl-size-lg: clamp(1.75rem, 2.8vw, 2.375rem);
+  --dapl-size-base: 1rem;       /* 16px */
+  --dapl-size-sm: 0.875rem;     /* 14px - never < 13px */
+
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--dapl-bg);
+  color: var(--dapl-text);
+  overflow-x: clip;
+}
+
+.dapl-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dapl-h2 {
+  font-size: var(--dapl-size-lg);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.dapl-body {
+  font-size: var(--dapl-size-base);
+  line-height: 1.65;
+}
+
+.dapl-sm {
+  font-size: var(--dapl-size-sm);
+  line-height: 1.5;
+}
+
+.dapl-kpi-value {
+  font-size: var(--dapl-size-lg);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Range Slider scoped to light preview */
+.dapl-root input[type='range'].dapl-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.dapl-root input[type='range'].dapl-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #0f172a;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dapl-root input[type='range'].dapl-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.dapl-root input[type='range'].dapl-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #0f172a;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dapl-root *,
+  .dapl-root *::before,
+  .dapl-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

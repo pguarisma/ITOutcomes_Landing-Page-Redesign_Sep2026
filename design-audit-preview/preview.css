@@ -1,0 +1,105 @@
+/* Scoped styles for /design-audit-preview only.
+   Production homepage styles remain completely untouched. */
+
+.dap-root {
+  --dap-bg: #0f172a;
+  --dap-bg-alt: #0b1220;
+  --dap-surface: #111827;
+  --dap-surface-elevated: #162033;
+  --dap-border: rgba(148, 163, 184, 0.16);
+  --dap-border-strong: rgba(148, 163, 184, 0.28);
+  --dap-text: #f8fafc;
+  --dap-text-secondary: #cbd5e1;
+  --dap-text-muted: #94a3b8;
+  --dap-accent: #ff4d4d;
+  --dap-accent-hover: #ff3333;
+  --dap-emerald: #10b981;
+  --dap-amber: #f59e0b;
+  --dap-indigo: #818cf8;
+
+  /* Strict 3-size body scale (hero H1 & brand wordmark exempt) */
+  --dap-size-lg: clamp(1.75rem, 2.8vw, 2.375rem);
+  --dap-size-base: 1rem;       /* 16px */
+  --dap-size-sm: 0.875rem;     /* 14px - never < 13px */
+
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--dap-bg);
+  color: var(--dap-text);
+  overflow-x: clip;
+}
+
+.dap-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dap-h2 {
+  font-size: var(--dap-size-lg);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.dap-body {
+  font-size: var(--dap-size-base);
+  line-height: 1.65;
+}
+
+.dap-sm {
+  font-size: var(--dap-size-sm);
+  line-height: 1.5;
+}
+
+.dap-kpi-value {
+  font-size: var(--dap-size-lg);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Range Slider scoped to preview */
+.dap-root input[type='range'].dap-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.dap-root input[type='range'].dap-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 2px solid #0f172a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dap-root input[type='range'].dap-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.dap-root input[type='range'].dap-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 2px solid #0f172a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dap-root *,
+  .dap-root *::before,
+  .dap-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
