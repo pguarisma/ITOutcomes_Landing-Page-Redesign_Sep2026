@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Concept1DualDepth } from './Concept1DualDepth';
+import { DesignAuditPreview } from './design-audit-preview/DesignAuditPreview';
 import { CurriculumPage } from './CurriculumPage';
 import { BusinessKPIsPage } from './BusinessKPIsPage';
 import { ContactPage } from './ContactPage';
@@ -54,6 +54,6 @@ export default function App() {
   }
 
   return (
-    <Concept1DualDepth onNavigate={handleNavigate} />
+    <DesignAuditPreview onNavigate={handleNavigate} />
   );
 }

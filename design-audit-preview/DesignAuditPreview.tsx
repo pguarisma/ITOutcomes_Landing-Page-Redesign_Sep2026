@@ -162,11 +162,11 @@ const ROLE_BENEFITS: Record<
   },
 };
 
-export function DesignAuditPreview() {
-  const isMobileFrame =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('mobile') === '1';
+export interface DesignAuditPreviewProps {
+  onNavigate?: (page: string) => void;
+}
 
+export function DesignAuditPreview({ onNavigate }: DesignAuditPreviewProps = {}) {
   const [subView, setSubView] = useState<PreviewSubView>('preview');
   const [scrolled, setScrolled] = useState(false);
 
@@ -194,34 +194,6 @@ export function DesignAuditPreview() {
   const [newsletterLoading, setNewsletterLoading] = useState(false);
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
-
-  // Enforce noindex, nofollow meta tag and isolated title
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'IT Outcomes | Design Audit Preview';
-
-    let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    const existed = Boolean(robotsMeta);
-    const previousContent = robotsMeta?.getAttribute('content') ?? null;
-
-    if (!robotsMeta) {
-      robotsMeta = document.createElement('meta');
-      robotsMeta.setAttribute('name', 'robots');
-      document.head.appendChild(robotsMeta);
-    }
-    robotsMeta.setAttribute('content', 'noindex, nofollow');
-
-    return () => {
-      document.title = previousTitle;
-      if (robotsMeta) {
-        if (!existed) {
-          robotsMeta.remove();
-        } else if (previousContent !== null) {
-          robotsMeta.setAttribute('content', previousContent);
-        }
-      }
-    };
-  }, []);
 
   // Scroll listener for clean header surface separation
   useEffect(() => {
@@ -324,35 +296,17 @@ export function DesignAuditPreview() {
     }
   };
 
+  const navigateTo = (page: Exclude<PreviewSubView, 'preview'>) => {
+    if (onNavigate) {
+      onNavigate(page);
+    } else {
+      setSubView(page);
+    }
+  };
+
   const goToEnroll = () => {
     window.location.href = PORTAL_ENDPOINTS.buyCourse(61);
   };
-
-  if (isMobileFrame) {
-    return (
-      <div className="dap-root min-h-screen bg-[#060a12] flex flex-col items-center justify-center p-4 sm:p-6 gap-4">
-        <div className="flex items-center justify-between w-full max-w-[410px]">
-          <span className="dap-sm font-semibold text-slate-200 dap-tabular">
-            Mobile Preview (390 × 844)
-          </span>
-          <a
-            href="/design-audit-preview"
-            className="dap-sm font-medium text-[#ff4d4d] hover:text-white transition-colors"
-          >
-            Back to desktop view
-          </a>
-        </div>
-
-        <div className="w-[410px] max-w-full rounded-[40px] border-[10px] border-slate-800 bg-[#0f172a] shadow-2xl shadow-black/70 overflow-hidden">
-          <iframe
-            src="/design-audit-preview"
-            title="IT Outcomes Mobile Preview (390x844)"
-            className="w-[390px] h-[844px] max-h-[calc(100vh-110px)] border-0 block mx-auto"
-          />
-        </div>
-      </div>
-    );
-  }
 
   if (subView === 'curriculum') {
     return <CurriculumPage onBack={() => setSubView('preview')} onEnroll={goToEnroll} />;
@@ -1151,7 +1105,7 @@ export function DesignAuditPreview() {
                   <div className="mt-6 pt-5 border-t border-slate-800">
                     <button
                       type="button"
-                      onClick={() => setSubView('curriculum')}
+                      onClick={() => navigateTo('curriculum')}
                       className="inline-flex items-center gap-2 dap-sm font-semibold text-white hover:text-[#ff4d4d] transition-colors cursor-pointer"
                     >
                       View complete 8-module syllabus
@@ -1222,21 +1176,21 @@ export function DesignAuditPreview() {
             </button>
             <button
               type="button"
-              onClick={() => setSubView('curriculum')}
+              onClick={() => navigateTo('curriculum')}
               className="hover:text-white transition-colors cursor-pointer"
             >
               Curriculum
             </button>
             <button
               type="button"
-              onClick={() => setSubView('business-kpis')}
+              onClick={() => navigateTo('business-kpis')}
               className="hover:text-white transition-colors cursor-pointer"
             >
               Digital Products
             </button>
             <button
               type="button"
-              onClick={() => setSubView('contact')}
+              onClick={() => navigateTo('contact')}
               className="hover:text-white transition-colors cursor-pointer"
             >
               Contact

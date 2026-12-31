@@ -147,10 +147,29 @@ describe('PROD_ENDPOINTS and Environment Isolation Tests', async () => {
 });
 
 describe('Frontend Component Wiring & Express Checkout Integration Tests', () => {
-  it('App.tsx should route goToEnroll directly to PORTAL_ENDPOINTS.buyCourse(61)', () => {
+  it('App.tsx should render DesignAuditPreview as default landing view and route goToEnroll to PORTAL_ENDPOINTS.buyCourse(61)', () => {
     const appContent = fs.readFileSync(path.join(frontendDir, 'App.tsx'), 'utf8');
+    assert.match(appContent, /import\s+\{\s*DesignAuditPreview\s*\}\s+from\s+'\.\/design-audit-preview\/DesignAuditPreview'/);
+    assert.match(appContent, /<DesignAuditPreview\s+onNavigate=\{handleNavigate\}\s*\/>/);
     assert.match(appContent, /import\s+\{\s*PORTAL_ENDPOINTS\s*\}\s+from\s+'\.\/config\/endpoints'/);
     assert.match(appContent, /PORTAL_ENDPOINTS\.buyCourse\(61\)/);
+  });
+
+  it('DesignAuditPreview.tsx should wire newsletterService, PORTAL_ENDPOINTS, and have no noindex preview guards', () => {
+    const previewContent = fs.readFileSync(
+      path.join(frontendDir, 'design-audit-preview', 'DesignAuditPreview.tsx'),
+      'utf8'
+    );
+    assert.match(previewContent, /import\s+\{\s*subscribeToNewsletter\s*\}\s+from\s+'\.\.\/services\/newsletterService'/);
+    assert.match(previewContent, /source:\s*'inline_callout'/);
+    assert.match(previewContent, /source:\s*'modal'/);
+    assert.match(previewContent, /id="dap-inline-email"/);
+    assert.match(previewContent, /id="dap-modal-email"/);
+    assert.match(previewContent, /id="dap-modal-role"/);
+    assert.match(previewContent, /PORTAL_ENDPOINTS\.buyCourse\(61\)/);
+    assert.match(previewContent, /<InlineCeiCalculator\s*\/>/);
+    assert.doesNotMatch(previewContent, /noindex/i);
+    assert.doesNotMatch(previewContent, /Design Audit Preview/);
   });
 
   it('CurriculumPage.tsx should wire Enroll Now button to PORTAL_ENDPOINTS.buyCourse(61)', () => {
@@ -189,7 +208,15 @@ describe('Frontend Component Wiring & Express Checkout Integration Tests', () =>
   });
 
   it('No shopping carts, cart drawers, or quantity selectors exist in source code', () => {
-    const filesToCheck = ['App.tsx', 'CurriculumPage.tsx', 'BusinessKPIsPage.tsx', 'Concept1DualDepth.tsx', 'CumulativeEffortCalculator.tsx'];
+    const filesToCheck = [
+      'App.tsx',
+      'CurriculumPage.tsx',
+      'BusinessKPIsPage.tsx',
+      'Concept1DualDepth.tsx',
+      'CumulativeEffortCalculator.tsx',
+      path.join('design-audit-preview', 'DesignAuditPreview.tsx'),
+      path.join('design-audit-preview', 'InlineCeiCalculator.tsx'),
+    ];
     for (const file of filesToCheck) {
       const content = fs.readFileSync(path.join(frontendDir, file), 'utf8');
       assert.doesNotMatch(content, /cart-drawer|cartDrawer|shopping-cart|cart-sidebar/i);
