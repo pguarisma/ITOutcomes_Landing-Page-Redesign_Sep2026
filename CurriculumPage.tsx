@@ -6,36 +6,49 @@ import { PORTAL_ENDPOINTS } from './config/endpoints';
 
 const curriculumData = [
   {
-    title: "Module 1: Foundations – Speaking the Language of Value",
-    focus: "Shifting from \"tracking everything\" to \"measuring what matters\" by focusing on business outcomes rather than technical outputs and aligning with the ITIL 4 Service Value Chain."
+    number: "Module 1",
+    title: "Foundations: Speaking the Language of Value",
+    focus: "Translating raw IT activity into decision-grade KPIs using proven frameworks, clear ownership, and business outcomes."
   },
   {
-    title: "Module 2: Statistical Literacy – Trusting Your Data",
-    focus: "Using statistical methods (Mean, Median, Mode, and various distributions) to interpret data accurately and move from \"gut feelings\" to data-driven proactive decisions."
+    number: "Module 2",
+    title: "Statistics Fundamentals: Beyond the Average",
+    focus: "Exposing hidden SLA risk by replacing misleading averages with medians, percentiles, spread, skew, and complexity-aware MTTR."
   },
   {
-    title: "Module 3: Service Ops Metrics – Mastering the Flow",
-    focus: "Measuring the velocity and quality of Incident and Request Management to identify bottlenecks, manage backlogs, and optimize agent utilization."
+    number: "Module 3",
+    title: "Probability & Statistical Interpretation",
+    focus: "Separating random operational noise from systemic risk using probability distributions, confidence intervals, and AI alert calibration."
   },
   {
-    title: "Module 4: Strategic Metrics – Stability and Proactivity",
-    focus: "Utilizing Change and Problem Management as strategic levers to balance agility with stability and eliminate recurring issues through root cause analysis."
+    number: "Module 4",
+    title: "Service Operations Metrics: Frontline Flow & Experience",
+    focus: "Closing the gap between green technical SLAs and lived customer experience across incident flow, backlogs, churn, and unit costs."
   },
   {
-    title: "Module 5: Financial Alignment – Proving ROI",
-    focus: "Bridging technical operations and financial reality by using metrics like TCO and ROI to demonstrate IT as a value driver rather than a cost center."
+    number: "Module 5",
+    title: "Stability, Change & Proactivity",
+    focus: "Balancing deployment speed with operational resilience through DORA metrics, error budgets, root-cause elimination, and AI safety guardrails."
   },
   {
-    title: "Module 6: People and Resources – Empowering the Team",
-    focus: "Balancing operational efficiency with the human experience using Experience Level Agreements (XLAs) and Digital Employee Experience (DEX) data to prevent burnout."
+    number: "Module 6",
+    title: "Financial Alignment & ROI",
+    focus: "Translating downtime, TCO icebergs, profitability metrics, and cloud unit economics into CFO-grade business cases and payback models."
   },
   {
-    title: "Module 7: Data Storytelling – Designing for Action",
-    focus: "Designing role-based dashboards (Practitioner, Manager, Executive) that answer the question \"So what?\" and provide actionable insights for decision-makers."
+    number: "Module 7",
+    title: "Team Performance & Governance",
+    focus: "Building sustainable utilization, Goodhart-proof scorecards, clean escalation packets, and safe human-in-the-loop AI decision rights."
   },
   {
-    title: "Module 8: Implementation – Building a Data Culture",
-    focus: "Executing a 90-day roadmap (Foundation, Execution, Optimization) to build a sustainable data culture through accountability and continuous improvement."
+    number: "Module 8",
+    title: "Dashboards & Data Storytelling",
+    focus: "Replacing cluttered activity walls with honest, role-based executive views powered by one clean data model and grounded AI summaries."
+  },
+  {
+    number: "Module 9",
+    title: "Implementation: 90-Day Roadmap & Capstone",
+    focus: "Executing a phased Crawl, Walk, Run rollout backed by a single KPI registry, responsible forecasting, and a winning data culture."
   }
 ];
 
@@ -120,10 +133,10 @@ export const CurriculumPage = ({ onBack, onEnroll }: { onBack: () => void, onEnr
                   </div>
                   <div>
                     <h3 className={`font-bold text-lg ${openIndex === index ? 'text-[#ff4d4d]' : 'text-slate-900'}`}>
-                      {module.title.split(':')[0]}
+                      {module.number}
                     </h3>
                     <p className="text-slate-500 text-sm font-medium">
-                      {module.title.split(':')[1]}
+                      {module.title}
                     </p>
                   </div>
                 </div>

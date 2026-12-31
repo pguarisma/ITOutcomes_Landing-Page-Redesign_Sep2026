@@ -1092,12 +1092,12 @@ export function DesignAuditPreview({ onNavigate }: DesignAuditPreviewProps = {})
                       Flagship Deep-Dive Masterclass
                     </h3>
                     <p className="dap-sm font-medium text-[#ff4d4d] mt-1">
-                      Coming soon · 8 modules (4 to 5 hours)
+                      Coming soon · 9 modules (4 to 5 hours)
                     </p>
                   </div>
 
                   <p className="dap-sm text-slate-300 mt-5">
-                    Mastering ITSM Metrics: 8 comprehensive modules with end-to-end spreadsheet
+                    Mastering ITSM Metrics: 9 comprehensive modules with end-to-end spreadsheet
                     automation models, real-world case audits, and bi-weekly coaching clinics
                     with Pavel.
                   </p>
@@ -1108,7 +1108,7 @@ export function DesignAuditPreview({ onNavigate }: DesignAuditPreviewProps = {})
                       onClick={() => navigateTo('curriculum')}
                       className="inline-flex items-center gap-2 dap-sm font-semibold text-white hover:text-[#ff4d4d] transition-colors cursor-pointer"
                     >
-                      View complete 8-module syllabus
+                      View complete 9-module syllabus
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>

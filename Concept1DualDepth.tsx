@@ -1334,7 +1334,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                   Flagship Deep-Dive Masterclass
                 </h3>
                 <p className="text-slate-300 text-sm leading-relaxed mb-6 font-light">
-                  Mastering ITSM Metrics: 8 comprehensive modules (4–5 hours) with end-to-end spreadsheet automation models, real-world case audits, and bi-weekly coaching clinics with Pavel.
+                  Mastering ITSM Metrics: 9 comprehensive modules (4–5 hours) with end-to-end spreadsheet automation models, real-world case audits, and bi-weekly coaching clinics with Pavel.
                 </p>
 
                 <div className="text-xs font-mono text-slate-300">
@@ -1344,7 +1344,7 @@ export function Concept1DualDepth({ onNavigate }: ConceptProps) {
                     onClick={() => onNavigate && onNavigate('curriculum')}
                     className="w-full text-left p-3 bg-black/40 hover:bg-black/60 rounded-lg border border-white/10 hover:border-[#ff4d4d]/50 transition-all cursor-pointer group block"
                   >
-                    <div className="text-white font-bold group-hover:text-[#ff4d4d] transition-colors">8 Modules</div>
+                    <div className="text-white font-bold group-hover:text-[#ff4d4d] transition-colors">9 Modules</div>
                     <div className="text-slate-400 text-[10px]">Complete Syllabus</div>
                   </button>
                 </div>
